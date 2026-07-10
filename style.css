@@ -1,0 +1,1047 @@
+/* ==========================================================================
+   SkyFlow Weather Dashboard Style Sheet
+   Includes: Premium Design Tokens, Glassmorphic Grid Layouts, Responsive
+   Containers, Dynamic Weather Backgrounds, and CSS Weather Particles.
+   ========================================================================== */
+
+:root {
+    --font-primary: 'Outfit', sans-serif;
+    --transition-smooth: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    
+    /* Primary Colors & Gradients */
+    --color-text-main: #ffffff;
+    --color-text-muted: rgba(255, 255, 255, 0.7);
+    --color-text-dark: #121212;
+    
+    /* Glass Effect Tokens */
+    --glass-bg: rgba(255, 255, 255, 0.08);
+    --glass-bg-hover: rgba(255, 255, 255, 0.15);
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --glass-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.2);
+    --glass-blur: blur(20px);
+    
+    /* AQI Colors */
+    --aqi-good: #00e676;
+    --aqi-fair: #ffeb3b;
+    --aqi-moderate: #ff9800;
+    --aqi-poor: #ff5722;
+    --aqi-very-poor: #e040fb;
+}
+
+/* ==========================================================================
+   Global Reset & Layout Settings
+   ========================================================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-primary);
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: var(--color-text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background 1.2s ease-in-out;
+    background-attachment: fixed;
+}
+
+/* Base Gradient Backgrounds based on weather conditions */
+body.default {
+    background: linear-gradient(135deg, #1f4068, #162447, #0f1a1c);
+}
+
+body.clear-day {
+    background: linear-gradient(135deg, #ff9900, #ff5e62, #ff9966);
+}
+
+body.clear-night {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+}
+
+body.clouds {
+    background: linear-gradient(135deg, #757f9a, #d7dde8, #606c88);
+}
+
+body.rainy, body.drizzle {
+    background: linear-gradient(135deg, #2b5876, #4e4376, #1c2a43);
+}
+
+body.stormy {
+    background: linear-gradient(135deg, #141e30, #243b55, #111);
+}
+
+body.snowy {
+    background: linear-gradient(135deg, #83a4d4, #b6fbff, #8ba8cc);
+}
+
+body.foggy, body.mist, body.haze {
+    background: linear-gradient(135deg, #bdc3c7, #2c3e50, #7f8c8d);
+}
+
+/* ==========================================================================
+   Weather Animations & Overlays
+   ========================================================================== */
+.particle-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* Rain Streaks */
+.rain-drop {
+    position: absolute;
+    width: 1.5px;
+    height: 25px;
+    background: linear-gradient(transparent, rgba(255, 255, 255, 0.6));
+    animation: rain-fall 0.8s linear infinite;
+}
+
+@keyframes rain-fall {
+    0% { transform: translateY(-50px) rotate(15deg); }
+    100% { transform: translateY(105vh) rotate(15deg); }
+}
+
+/* Snow Flakes */
+.snow-flake {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #ffffff;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: snow-drift 3s linear infinite;
+}
+
+@keyframes snow-drift {
+    0% {
+        transform: translateY(-20px) translateX(0px);
+        opacity: 0.8;
+    }
+    50% {
+        transform: translateY(50vh) translateX(25px);
+        opacity: 0.6;
+    }
+    100% {
+        transform: translateY(105vh) translateX(-10px);
+        opacity: 0.2;
+    }
+}
+
+/* Thunderstorm Lightning Flash Overlay */
+.lightning-flash {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+.flash-active {
+    animation: lightning-strike 0.6s ease-out;
+}
+
+@keyframes lightning-strike {
+    0% { opacity: 0; }
+    10% { opacity: 0.85; }
+    15% { opacity: 0.1; }
+    20% { opacity: 0.95; }
+    30% { opacity: 0.15; }
+    40% { opacity: 0.7; }
+    45% { opacity: 0.1; }
+    100% { opacity: 0; }
+}
+
+/* Star Dust (Clear Night) */
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: star-glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes star-glow {
+    0% { opacity: 0.2; }
+    100% { opacity: 1; }
+}
+
+/* ==========================================================================
+   Glassmorphism Styles
+   ========================================================================== */
+.glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-radius: 20px;
+    box-shadow: var(--glass-shadow);
+    transition: var(--transition-smooth);
+}
+
+.glass:hover {
+    background: var(--glass-bg-hover);
+    border-color: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   Dashboard Layout Grid
+   ========================================================================== */
+.app-container {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    width: 95%;
+    max-width: 1350px;
+    height: calc(100vh - 60px);
+    margin: 30px auto;
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+    background: rgba(10, 10, 10, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
+   Sidebar Styles (Inputs & Focus weather)
+   ========================================================================== */
+.sidebar {
+    padding: 35px 25px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 30px 0 0 30px;
+    border-right: 1px solid var(--glass-border);
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo h2 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.logo-icon {
+    font-size: 32px;
+}
+
+.icon-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.icon-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: rotate(45deg);
+}
+
+.svg-icon {
+    width: 20px;
+    height: 20px;
+    fill: #ffffff;
+}
+
+.search-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.search-bar {
+    display: flex;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 2px;
+    transition: var(--transition-smooth);
+}
+
+.search-bar:focus-within {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+}
+
+.search-bar input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    padding: 12px 16px;
+    font-size: 15px;
+}
+
+.search-bar input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.search-action-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0 16px;
+    font-size: 16px;
+    transition: var(--transition-smooth);
+}
+
+.search-action-btn:hover {
+    transform: scale(1.1);
+}
+
+.btn-location {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+    border-radius: 14px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    width: 100%;
+}
+
+.btn-location:hover {
+    background: #ffffff;
+    color: var(--color-text-dark);
+}
+
+.current-weather-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+}
+
+.weather-art {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.weather-art img {
+    width: 130px;
+    height: 130px;
+    z-index: 2;
+    animation: bounce 4s ease-in-out infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+.temp-container {
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+    letter-spacing: -2px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.temp-unit {
+    font-size: 26px;
+    font-weight: 400;
+    margin-top: 10px;
+    margin-left: 2px;
+}
+
+#weather-description {
+    font-size: 18px;
+    text-transform: capitalize;
+    color: var(--color-text-muted);
+    font-weight: 500;
+    margin-bottom: 25px;
+}
+
+.location-details h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.location-details p {
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+.sidebar-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.15);
+    margin: 25px 0;
+}
+
+/* Sidebar AQI card */
+.mini-aqi-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 16px;
+}
+
+.aqi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    margin-bottom: 8px;
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge.good { background-color: var(--aqi-good); color: var(--color-text-dark); }
+.badge.fair { background-color: var(--aqi-fair); color: var(--color-text-dark); }
+.badge.moderate { background-color: var(--aqi-moderate); color: var(--color-text-dark); }
+.badge.poor { background-color: var(--aqi-poor); color: #fff; }
+.badge.very-poor { background-color: var(--aqi-very-poor); color: #fff; }
+
+.aqi-bar-container {
+    height: 6px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.aqi-progress-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 3px;
+    transition: width 1s ease;
+}
+
+#aqi-summary {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   Main Dashboard Layout
+   ========================================================================== */
+.dashboard-content {
+    padding: 40px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    height: 100%;
+}
+
+.section-container {
+    width: 100%;
+}
+
+.section-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    letter-spacing: -0.3px;
+}
+
+/* Details Highlights Grid */
+.highlights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.highlight-card {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 160px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header h4 {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+}
+
+.card-icon {
+    font-size: 20px;
+}
+
+.card-value {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 10px 0;
+}
+
+.card-subtext {
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.custom-progress {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: #00f2fe;
+    border-radius: 3px;
+    transition: width 1s ease;
+}
+
+/* Wind Compass */
+.wind-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.compass {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, 0.4);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.compass-arrow {
+    width: 4px;
+    height: 32px;
+    background: linear-gradient(to bottom, #ff9800 50%, rgba(255, 255, 255, 0.3) 50%);
+    border-radius: 2px;
+    transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.wind-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.wind-text .card-value {
+    margin: 0;
+}
+
+/* Sunrise Sunset List */
+.sun-times {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sun-time-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sun-icon {
+    font-size: 22px;
+}
+
+.sun-time-row .label {
+    font-size: 11px;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+}
+
+.sun-time-row .value {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Comfort level list */
+.comfort-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 4px;
+}
+
+.info-row:last-child {
+    border: none;
+    padding-bottom: 0;
+}
+
+.info-row .label {
+    color: var(--color-text-muted);
+}
+
+.info-row .value {
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   24-Hour Forecast Slider
+   ========================================================================== */
+.hourly-slider-container {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+
+/* Scrollbar customizations */
+.hourly-slider-container::-webkit-scrollbar,
+.dashboard-content::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+}
+
+.hourly-slider-container::-webkit-scrollbar-track,
+.dashboard-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.hourly-slider-container::-webkit-scrollbar-thumb,
+.dashboard-content::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+}
+
+.hourly-slider {
+    display: flex;
+    gap: 15px;
+    min-width: max-content;
+    padding: 5px 0;
+}
+
+.hourly-placeholder {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    text-align: center;
+    width: 100%;
+    padding: 20px 0;
+}
+
+.hourly-box {
+    width: 90px;
+    padding: 15px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: var(--transition-smooth);
+}
+
+.hourly-box:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.25);
+    transform: translateY(-5px);
+}
+
+.hourly-box .time {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+}
+
+.hourly-box img {
+    width: 40px;
+    height: 40px;
+}
+
+.hourly-box .temp {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   Bottom Forecast & Chart Grid
+   ========================================================================== */
+.bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 25px;
+    width: 100%;
+}
+
+.forecast-card-container {
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+}
+
+.forecast-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.forecast-placeholder {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    padding: 30px 0;
+    text-align: center;
+}
+
+.forecast-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    transition: var(--transition-smooth);
+}
+
+.forecast-row:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.forecast-row .day {
+    font-size: 15px;
+    font-weight: 600;
+    width: 80px;
+}
+
+.forecast-row .condition-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.forecast-row img {
+    width: 36px;
+    height: 36px;
+}
+
+.forecast-row .status {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    text-transform: capitalize;
+}
+
+.forecast-row .temp-range {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* Chart settings */
+.chart-card {
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chart-container {
+    flex: 1;
+    position: relative;
+    min-height: 250px;
+    margin-top: 15px;
+}
+
+#forecastChart {
+    width: 100% !important;
+    height: 100% !important;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 16px;
+    padding: 10px;
+}
+
+/* ==========================================================================
+   Settings Modal Styling
+   ========================================================================== */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.modal-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-content {
+    width: 90%;
+    max-width: 500px;
+    padding: 30px;
+    border-radius: 24px;
+    background: rgba(20, 20, 20, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 15px;
+}
+
+.modal-header h3 {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.close-btn:hover {
+    color: #ff5722;
+    transform: scale(1.1);
+}
+
+.modal-body p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    margin-bottom: 15px;
+}
+
+.api-instructions {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.api-instructions strong {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.api-instructions ol {
+    margin-left: 18px;
+}
+
+.api-instructions li {
+    margin-bottom: 4px;
+}
+
+.accent-link {
+    color: #00f2fe;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.accent-link:hover {
+    text-decoration: underline;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-group input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: white;
+    outline: none;
+    font-size: 15px;
+    transition: var(--transition-smooth);
+}
+
+.form-group input:focus {
+    border-color: #00f2fe;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.form-help {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn {
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    color: white;
+    border: none;
+}
+
+.btn-primary:hover {
+    box-shadow: 0 5px 15px rgba(0, 198, 255, 0.4);
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Animations */
+.animate-pop {
+    transform: scale(0.85);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-backdrop.open .animate-pop {
+    transform: scale(1);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 1024px) {
+    .app-container {
+        grid-template-columns: 1fr;
+        height: auto;
+        margin: 15px auto;
+        border-radius: 20px;
+    }
+    
+    .sidebar {
+        border-radius: 20px 20px 0 0;
+        border-right: none;
+        border-bottom: 1px solid var(--glass-border);
+    }
+    
+    .bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 0;
+    }
+    
+    .app-container {
+        width: 100%;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        border: none;
+    }
+    
+    .dashboard-content {
+        padding: 20px;
+    }
+    
+    .highlights-grid {
+        grid-template-columns: 1fr;
+    }
+}

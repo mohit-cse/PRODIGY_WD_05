@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyFlow | Premium Weather Dashboard</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="default">
+    <!-- Dynamic Weather Particle Overlays -->
+    <div id="particle-overlay" class="particle-container"></div>
+    <div id="lightning-overlay" class="lightning-flash"></div>
+
+    <div class="app-container">
+        <!-- Sidebar: Current Weather & Inputs -->
+        <aside class="sidebar glass">
+            <header class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🌦</span>
+                    <h2>SkyFlow</h2>
+                </div>
+                <button class="icon-btn" id="settings-btn" title="API Settings">
+                    <svg viewBox="0 0 24 24" class="svg-icon"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+                </button>
+            </header>
+
+            <div class="search-section">
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Search city...">
+                    <button id="search-btn" class="search-action-btn" title="Search">🔍</button>
+                </div>
+                <button id="location-btn" class="btn-location">
+                    <span class="btn-icon">📍</span> Detect Location
+                </button>
+            </div>
+
+            <!-- Current Weather Main Card -->
+            <div class="current-weather-main">
+                <div class="weather-art" id="current-art">
+                    <!-- Dynamic weather icon/illustration will be injected here -->
+                    <div class="sun-glow"></div>
+                </div>
+                <div class="temp-container">
+                    <span id="current-temp">--</span><span class="temp-unit">°C</span>
+                </div>
+                <h3 id="weather-description">Search a city to start</h3>
+                <div class="location-details">
+                    <h1 id="city-name">--</h1>
+                    <p id="current-date">--</p>
+                </div>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <!-- Mini AQI Indicator in Sidebar -->
+            <div class="mini-aqi-card">
+                <div class="aqi-header">
+                    <span>Air Quality Index</span>
+                    <span id="aqi-badge" class="badge">--</span>
+                </div>
+                <div class="aqi-bar-container">
+                    <div id="aqi-progress" class="aqi-progress-bar"></div>
+                </div>
+                <p id="aqi-summary">Enter a location to load AQI.</p>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard View -->
+        <main class="dashboard-content">
+            <!-- Top Grid: Interactive Cards (Sunrise, Wind, Humidity, UV/Pressure) -->
+            <section class="highlights-grid">
+                <!-- Humidity Card -->
+                <div class="card glass highlight-card">
+                    <div class="card-header">
+                        <h4>Humidity</h4>
+                        <span class="card-icon">💧</span>
+                    </div>
+                    <div class="card-value" id="val-humidity">--%</div>
+                    <div class="card-footer">
+                        <div class="custom-progress">
+                            <div id="progress-humidity" class="progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wind Card with Directional Compass -->
+                <div class="card glass highlight-card">
+                    <div class="card-header">
+                        <h4>Wind Status</h4>
+                        <span class="card-icon">🌬</span>
+                    </div>
+                    <div class="wind-info">
+                        <div class="compass" id="wind-compass">
+                            <div class="compass-arrow" id="wind-arrow"></div>
+                        </div>
+                        <div class="wind-text">
+                            <div class="card-value" id="val-wind">-- m/s</div>
+                            <div class="card-subtext" id="val-wind-dir">Direction: --</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sunrise & Sunset Card -->
+                <div class="card glass highlight-card">
+                    <div class="card-header">
+                        <h4>Sunrise & Sunset</h4>
+                        <span class="card-icon">☀️</span>
+                    </div>
+                    <div class="sun-times">
+                        <div class="sun-time-row">
+                            <span class="sun-icon">🌅</span>
+                            <div>
+                                <p class="label">Sunrise</p>
+                                <p class="value" id="val-sunrise">--:--</p>
+                            </div>
+                        </div>
+                        <div class="sun-time-row">
+                            <span class="sun-icon">🌇</span>
+                            <div>
+                                <p class="label">Sunset</p>
+                                <p class="value" id="val-sunset">--:--</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pressure & Feels Like Card -->
+                <div class="card glass highlight-card">
+                    <div class="card-header">
+                        <h4>Comfort Level</h4>
+                        <span class="card-icon">🌡</span>
+                    </div>
+                    <div class="comfort-info">
+                        <div class="info-row">
+                            <span class="label">Feels Like</span>
+                            <span class="value" id="val-feels-like">--°C</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Pressure</span>
+                            <span class="value" id="val-pressure">-- hPa</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Visibility</span>
+                            <span class="value" id="val-visibility">-- km</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Middle Section: 24-Hour Slider -->
+            <section class="section-container">
+                <h3 class="section-title">Hourly Forecast (Next 24h)</h3>
+                <div class="hourly-slider-container">
+                    <div class="hourly-slider" id="hourly-forecast-container">
+                        <div class="hourly-placeholder">No hourly data available. Enter a city above.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bottom Section: 5-Day Forecast & Analytics Chart -->
+            <section class="bottom-grid">
+                <!-- 5-Day Forecast Card -->
+                <div class="card glass forecast-card-container">
+                    <h3 class="card-title">5-Day Forecast</h3>
+                    <div class="forecast-list" id="forecast-container">
+                        <div class="forecast-placeholder">Search a city to see the weekly forecast.</div>
+                    </div>
+                </div>
+
+                <!-- Temperature Graph Card -->
+                <div class="card glass chart-card">
+                    <h3 class="card-title">Temperature & Weather Forecast Trends</h3>
+                    <div class="chart-container">
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- API Key Configuration Modal -->
+    <div id="settings-modal" class="modal-backdrop">
+        <div class="modal-content glass animate-pop">
+            <header class="modal-header">
+                <h3>OpenWeather API Key Settings</h3>
+                <button class="close-btn" id="modal-close-btn">&times;</button>
+            </header>
+            <div class="modal-body">
+                <p>SkyFlow uses the <strong>OpenWeather Map APIs</strong> to retrieve real-time weather information. To avoid hardcoding API secrets in public repositories, configure your personal API key below.</p>
+                
+                <div class="api-instructions">
+                    <strong>How to get a key:</strong>
+                    <ol>
+                        <li>Sign up on <a href="https://openweathermap.org/price" target="_blank" class="accent-link">OpenWeatherMap Price Page</a> (Free Plan available).</li>
+                        <li>Verify your email address and navigate to the <strong>API Keys</strong> tab in your dashboard.</li>
+                        <li>Copy the generated API Key and paste it below.</li>
+                    </ol>
+                </div>
+
+                <div class="form-group">
+                    <label for="api-key-input">API Key:</label>
+                    <input type="password" id="api-key-input" placeholder="Paste your API key here...">
+                    <small class="form-help">Saved locally in your browser's local storage.</small>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" id="api-clear-btn">Clear Saved Key</button>
+                    <button class="btn btn-primary" id="api-save-btn">Save Configurations</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Script -->
+    <script src="app.js"></script>
+</body>
+</html>
